@@ -1,42 +1,126 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WABTEC GUILERMO MI PATRON</title>
-  <link rel="stylesheet" href="css/estilos.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja de color</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 16px 40px;
+    background: #d9dcdf;
+    color: #22272b;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  .barra {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 18px;
+    padding: 12px 18px;
+    background: #fff;
+    border-radius: 10px;
+  }
+  .barra label { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  input[type="color"] {
+    width: 44px; height: 36px; padding: 2px;
+    border: 1px solid #8a9299; border-radius: 6px;
+    background: #fff; cursor: pointer;
+  }
+  #muestras { display: flex; flex-wrap: wrap; gap: 8px; }
+  #muestras button {
+    width: 32px; height: 32px;
+    border: 1px solid #8a9299; border-radius: 50%;
+    cursor: pointer;
+  }
+  #muestras button[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #22272b; }
+  #reiniciar {
+    height: 36px; padding: 0 14px;
+    font: inherit; font-size: 15px;
+    color: #fff; background: #22272b;
+    border: 0; border-radius: 6px; cursor: pointer;
+  }
+  #reiniciar:hover { background: #414a51; }
+  :focus-visible { outline: 3px solid #1769c2; outline-offset: 3px; }
+  #hoja {
+    width: min(100%, 620px);
+    aspect-ratio: 210 / 297;
+    background: #ffffff;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .22);
+    transition: background-color .25s;
+  }
+  @media (prefers-reduced-motion: reduce) { #hoja { transition: none; } }
+  @media print {
+    @page { margin: 0; }
+    body { padding: 0; background: none; }
+    .barra { display: none; }
+    #hoja {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      aspect-ratio: auto; box-shadow: none;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+  }
+</style>
 </head>
 <body>
-  <header>
-    <h1>WABTEC GUILERMO MI PATRO</h1>
-    <p>Proyecto de prueba para practicar con GitHub</p>
-  </header>
+  <div class="barra">
+    <div id="muestras" role="group" aria-label="Colores rápidos"></div>
+    <label>Otro color <input type="color" id="selector" value="#ffffff"></label>
+    <button type="button" id="reiniciar">Volver a blanco</button>
+  </div>
 
-  <main>
-    <section>
-      <h2>Tareas</h2>
-      <form id="formulario">
-        <label for="titulo">Nueva tarea</label>
-        <div class="fila">
-          <input id="titulo" type="text" maxlength="80" autocomplete="off">
-          <select id="responsable" aria-label="Responsable"></select>
-          <button type="submit">Hola mundo gkkaaykk</button>
-        </div>
-        <p id="error" role="alert"></p>
-      </form>
-      <p id="contador"></p>
-      <ul id="lista"></ul>
-    </section>
+  <main id="hoja" aria-label="Hoja"></main>
 
-    <section>
-      <h2>Integrantes</h2>
-      <ul id="equipo"></ul>
-    </section>
-  </main>
+<script>
+  // Para agregar o quitar colores rápidos, edita esta lista
+  const COLORES = [
+    ["Amarillo", "#fff3a3"],
+    ["Naranja", "#ffc48a"],
+    ["Rojo", "#e5484d"],
+    ["Rosa", "#ffc2d9"],
+    ["Morado", "#b79ced"],
+    ["Azul", "#8ec5ff"],
+    ["Verde", "#a5dba0"],
+    ["Negro", "#1c1c1c"]
+  ];
 
-  <script src="js/equipo.js"></script>
-  <script src="js/tareas.js"></script>
-  <script src="js/app.js"></script>
- 
+  const hoja = document.getElementById("hoja");
+  const selector = document.getElementById("selector");
+  const muestras = document.getElementById("muestras");
+
+  function cambiarColor(color) {
+    hoja.style.backgroundColor = color;
+    selector.value = color;
+    for (const b of muestras.children) {
+      b.setAttribute("aria-pressed", b.dataset.color === color);
+    }
+    // Recuerda el último color al volver a abrir la página
+    try { localStorage.setItem("colorHoja", color); } catch (e) {}
+  }
+
+  for (const [nombre, color] of COLORES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.title = nombre;
+    b.setAttribute("aria-label", nombre);
+    b.dataset.color = color;
+    b.style.backgroundColor = color;
+    b.addEventListener("click", () => cambiarColor(color));
+    muestras.appendChild(b);
+  }
+
+  selector.addEventListener("input", () => cambiarColor(selector.value));
+  document.getElementById("reiniciar").addEventListener("click", () => cambiarColor("#ffffff"));
+
+  let guardado = null;
+  try { guardado = localStorage.getItem("colorHoja"); } catch (e) {}
+  cambiarColor(/^#[0-9a-f]{6}$/i.test(guardado) ? guardado : "#ffffff");
+</script>
 </body>
 </html>
