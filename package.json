@@ -1,9 +1,0 @@
-{
-  "name": "proyecto-prueba-github",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Proyecto de prueba para practicar GitHub en equipo",
-  "scripts": {
-    "test": "node --test pruebas/tareas.test.js"
-  }
-}
