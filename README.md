@@ -2,17 +2,14 @@
 
 Página sencilla de tareas para practicar GitHub en equipo. Para verla, abre `index.html` en el navegador. No hay que instalar nada más que Git.
 
-## 1. Subir el proyecto (una sola persona)
+## 1. Publicar las ramas iniciales (una sola persona)
 
 1. En GitHub crea un repositorio **vacío** (sin README) llamado `proyecto-prueba-github`.
-2. Abre una terminal dentro de esta carpeta y ejecuta, con tu usuario en lugar de `TU-USUARIO`:
+2. Reemplaza `TU-USUARIO` en la URL de `origin` por tu usuario de GitHub. Después, desde esta carpeta, publica `main` y `develop`:
 
 ```bash
-git init -b main
-git add .
-git commit -m "Primera versión del proyecto"
-git remote add origin https://github.com/TU-USUARIO/proyecto-prueba-github.git
 git push -u origin main
+git push -u origin develop
 ```
 
 3. Invita al equipo en **Settings > Collaborators > Add people**. Cada quien debe aceptar la invitación.
@@ -33,19 +30,19 @@ cd proyecto-prueba-github
 
 ## 3. Cómo trabajar cada cambio
 
-Nadie trabaja directo en `main`. Para cada cambio:
+`main` contiene la versión estable y `develop` integra el trabajo del equipo. Nadie trabaja directamente en esas ramas. Cada persona crea una rama por tarea desde `develop`:
 
 ```bash
-git switch main
-git pull
-git switch -c mi-nombre/que-voy-a-hacer
+git switch develop
+git pull origin develop
+git switch -c feature/mi-nombre-que-voy-a-hacer
 # ...edita los archivos...
 git add .
 git commit -m "Describe el cambio"
-git push -u origin mi-nombre/que-voy-a-hacer
+git push -u origin feature/mi-nombre-que-voy-a-hacer
 ```
 
-Después, en GitHub, pulsa **Compare & pull request**, pide revisión a un compañero y, cuando lo apruebe, pulsa **Merge pull request**.
+En GitHub, abre un pull request de tu rama hacia `develop`, pide revisión a un compañero y, cuando lo apruebe, intégralo. Cuando el equipo quiera publicar una versión estable, abre un pull request de `develop` hacia `main`.
 
 ## 4. Ejercicios
 
@@ -55,14 +52,14 @@ En `js/equipo.js` cambia solo tu línea por tu nombre y rol. Si otro cambió una
 
 ### Ejercicio 2: provocar y resolver un conflicto (en pareja)
 
-1. Los dos parten del mismo `main` y crean su propia rama.
+1. Los dos parten del mismo `develop` y crean su propia rama.
 2. Los dos cambian el texto de `<h1>` en `index.html`, cada uno con un título distinto.
 3. Ambos abren su pull request. El primero se une sin problema; el segundo muestra conflicto.
 4. La segunda persona lo resuelve en su rama:
 
 ```bash
 git fetch origin
-git merge origin/main
+git merge origin/develop
 ```
 
 5. En `index.html` aparecen las marcas `<<<<<<<`, `=======` y `>>>>>>>`. Deja el título que acuerden, borra las marcas y ejecuta:
